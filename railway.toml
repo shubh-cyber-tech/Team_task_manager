@@ -1,8 +1,6 @@
 [build]
-builder = "nixpacks"
-buildCommand = "npm run install:all && npm run build"
 
 [deploy]
-startCommand = "npm start"
+startCommand = "npx prisma migrate deploy && node src/index.js"
 healthcheckPath = "/api/health"
 restartPolicyType = "on_failure"
