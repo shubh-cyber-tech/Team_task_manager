@@ -17,10 +17,18 @@ const PORT = process.env.PORT || 3001;
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
 
+app.get('/', (_req, res) => {
+  res.send('Backend is running 🚀');
+});
+
 app.get('/api/health', async (_req, res) => {
   try {
     await prisma.$queryRaw`SELECT 1`;
-    res.json({ status: 'ok', database: 'connected', timestamp: new Date().toISOString() });
+    res.json({
+      status: 'ok',
+      database: 'connected',
+      timestamp: new Date().toISOString(),
+    });
   } catch (err) {
     res.status(503).json({
       status: 'error',
@@ -37,8 +45,10 @@ app.use('/api/projects/:projectId/tasks', taskRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 
 const clientDist = path.join(__dirname, '../../frontend/dist');
+
 if (fs.existsSync(clientDist)) {
   app.use(express.static(clientDist));
+
   app.get(/^(?!\/api).*/, (_req, res) => {
     res.sendFile(path.join(clientDist, 'index.html'));
   });
@@ -46,7 +56,10 @@ if (fs.existsSync(clientDist)) {
 
 app.use((err, _req, res, _next) => {
   console.error(err);
-  res.status(500).json({ error: 'Internal server error' });
+
+  res.status(500).json({
+    error: 'Internal server error',
+  });
 });
 
 async function start() {
@@ -55,12 +68,11 @@ async function start() {
     console.log('Database connected');
   } catch (err) {
     console.error('Database connection failed:', err.message);
-    console.error('Fix: 1) docker compose up -d   2) check backend/.env DATABASE_URL');
     process.exit(1);
   }
 
   app.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`);
+    console.log(`Server running on port ${PORT}`);
   });
 }
 
